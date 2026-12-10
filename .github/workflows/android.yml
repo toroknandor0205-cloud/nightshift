@@ -10,7 +10,7 @@ on:
 env:
   GODOT_VERSION: "4.3-stable"
   GODOT_EXPORT_PRESET: "Android"
-  APK_NAME: "NIGHTSHIFT.apk"
+  APK_NAME: "Stillway.apk"
 
 jobs:
   build:
@@ -34,26 +34,23 @@ jobs:
             ~/.local/share/godot/export_templates
           key: godot-${{ env.GODOT_VERSION }}-linux-templates-v2
 
-      - name: Download Godot and export templates
+      - name: Download Godot
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
-          set -e
           mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
+          curl -L -o /tmp/godot.zip \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           unzip -o /tmp/godot.zip -d ~/godot
           chmod +x ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
-          curl -fsSL -o /tmp/templates.tpz \
+          curl -L -o /tmp/templates.tpz \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          mkdir -p /tmp/templates
+          mkdir -p ~/.local/share/godot/export_templates
           unzip -o /tmp/templates.tpz -d /tmp/templates
-          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
-          if [ -d /tmp/templates/templates ]; then
-            cp -a /tmp/templates/templates/. ~/.local/share/godot/export_templates/4.3.stable/
-          else
-            cp -a /tmp/templates/. ~/.local/share/godot/export_templates/4.3.stable/
-          fi
-          ls -la ~/.local/share/godot/export_templates/4.3.stable/ | head
+          VER_DIR=$(echo "${GODOT_VERSION}" | sed 's/-stable/.stable/')
+          mkdir -p ~/.local/share/godot/export_templates/${VER_DIR}
+          cp -r /tmp/templates/templates/* ~/.local/share/godot/export_templates/${VER_DIR}/ || true
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}
+          cp -r /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/ || true
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -63,58 +60,67 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Configure Godot editor settings
+      - name: Ensure debug keystore
+        run: |
+          mkdir -p build certs
+          if [ -f certs/ks.part0 ]; then
+            cat certs/ks.part0 certs/ks.part1 certs/ks.part2 > /tmp/ks.b64
+            base64 -d /tmp/ks.b64 > certs/stillway-debug.keystore
+            cp certs/stillway-debug.keystore build/stillway-debug.keystore
+          else
+            keytool -genkeypair -keystore certs/stillway-debug.keystore -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=Stillway, OU=Dev, O=Stillway, C=HU"
+            cp certs/stillway-debug.keystore build/stillway-debug.keystore
+          fi
+          ls -la certs/stillway-debug.keystore build/stillway-debug.keystore
+
+      - name: Configure Godot Android export
         run: |
           mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.3.tres << 'EOF'
+          SDK_PATH="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_PATH" ]; then SDK_PATH="$ANDROID_HOME"; fi
+          cat > ~/.config/godot/editor_settings-4.3.tres << EOFSETTINGS
           [gd_resource type="EditorSettings" format=3]
           [resource]
-          export/android/android_sdk_path = "/usr/local/lib/android/sdk"
-          export/android/debug_keystore = ""
+          export/android/android_sdk_path = "$SDK_PATH"
+          export/android/debug_keystore = "$(pwd)/certs/stillway-debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          EOF
+          EOFSETTINGS
 
-      - name: Verify required project files
-        run: |
-          set -e
-          test -f project.godot
-          test -s scripts/core/game_state.gd
-          test -s scripts/save/save_manager.gd
-          test -s scripts/missions/mission_manager.gd
-          test -s scripts/vehicle/vehicle_controller.gd
-          test -s scripts/economy/economy.gd
-          test -s scripts/world/city_builder.gd
-          test -f export_presets.cfg
-          test -f scenes/main/main_menu.tscn
-          test -f scenes/main/game.tscn
-          test -f scenes/vehicle/player_vehicle.tscn
-          echo "Required files present"
-
-      - name: Import project (headless)
+      - name: Import project
         run: |
           GODOT=~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
           $GODOT --headless --path . --import --quit-after 30 || true
-          $GODOT --headless --path . --editor --quit-after 20 || true
+          $GODOT --headless --path . --editor --quit-after 15 || true
+
+      - name: Static checks
+        run: |
+          test -s project.godot
+          test -s scripts/core/game_state.gd
+          test -s scripts/core/locale.gd
+          test -f export_presets.cfg
 
       - name: Export Android APK (debug)
         run: |
-          set -e
           GODOT=~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
           mkdir -p build
           $GODOT --headless --path . --export-debug "${GODOT_EXPORT_PRESET}" "build/${APK_NAME}"
+          ls -la build/
 
       - name: Verify APK
         run: |
-          set -e
           test -f "build/${APK_NAME}"
           SIZE=$(stat -c%s "build/${APK_NAME}")
           echo "APK size: $SIZE bytes"
-          test "$SIZE" -gt 10000
+          test "$SIZE" -gt 1000000
+          unzip -t "build/${APK_NAME}" | head -15
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nightshift-android-debug
-          path: build/${{ env.APK_NAME }}
-          retention-days: 14
+          name: Stillway-android
+          path: build/Stillway.apk
+          if-no-files-found: error
