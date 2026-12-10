@@ -1,16 +1,5 @@
 extends RefCounted
 class_name StillwayUI
-## Shared flat styles for Stillway controls.
-
-static func dark_panel(bg: Color = Color(0.06, 0.07, 0.09, 0.92), radius: float = 12.0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.set_corner_radius_all(int(radius))
-	s.content_margin_left = 14
-	s.content_margin_right = 14
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	return s
 
 static func apply_button(btn: Button, fill: Color = Color(0.11, 0.12, 0.15, 0.92), accent: bool = false) -> void:
 	if btn == null:
@@ -31,5 +20,3 @@ static func apply_button(btn: Button, fill: Color = Color(0.11, 0.12, 0.15, 0.92
 	btn.add_theme_stylebox_override("pressed", p)
 	btn.add_theme_stylebox_override("focus", n)
 	btn.add_theme_color_override("font_color", Color(0.92, 0.91, 0.89, 1))
-	btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
-	btn.add_theme_color_override("font_pressed_color", Color(1, 0.95, 0.92, 1))
