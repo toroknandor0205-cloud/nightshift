@@ -1,5 +1,5 @@
 extends Control
-## Reliable multitouch driving controls using Button nodes (large hit targets).
+## Multitouch driving — hold gas and steer at the same time.
 
 signal throttle_changed(value: float)
 signal brake_changed(value: float)
@@ -12,53 +12,66 @@ var _throttle: float = 0.0
 var _brake: float = 0.0
 var _handbrake: float = 0.0
 var _sensitivity: float = 1.0
+var _left_held: bool = false
+var _right_held: bool = false
 
 @onready var btn_left: BaseButton = $LeftSide/SteerLeft
 @onready var btn_right: BaseButton = $LeftSide/SteerRight
 @onready var btn_accel: BaseButton = $RightSide/Accel
 @onready var btn_brake: BaseButton = $RightSide/Brake
 @onready var btn_handbrake: BaseButton = $RightSide/Handbrake
-@onready var btn_pause: BaseButton = $TopBar/PauseButton
+@onready var btn_pause: BaseButton = $TopRight/PauseButton
 
 func _ready() -> void:
 	_sensitivity = float(GameState.settings.get("touch_sensitivity", 1.0))
-	_wire(btn_left, _on_left_down, _on_left_up)
-	_wire(btn_right, _on_right_down, _on_right_up)
-	_wire(btn_accel, _on_accel_down, _on_accel_up)
-	_wire(btn_brake, _on_brake_down, _on_brake_up)
-	_wire(btn_handbrake, _on_hb_down, _on_hb_up)
+	for b in [btn_left, btn_right, btn_accel, btn_brake, btn_handbrake, btn_pause]:
+		if b:
+			b.mouse_filter = Control.MOUSE_FILTER_STOP
+			b.focus_mode = Control.FOCUS_NONE
+			b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	_wire_hold(btn_left, _on_left_down, _on_left_up)
+	_wire_hold(btn_right, _on_right_down, _on_right_up)
+	_wire_hold(btn_accel, _on_accel_down, _on_accel_up)
+	_wire_hold(btn_brake, _on_brake_down, _on_brake_up)
+	_wire_hold(btn_handbrake, _on_hb_down, _on_hb_up)
 	if btn_pause:
 		btn_pause.pressed.connect(func(): pause_pressed.emit())
 		btn_pause.process_mode = Node.PROCESS_MODE_ALWAYS
 
-func _wire(btn: BaseButton, on_down: Callable, on_up: Callable) -> void:
+func _wire_hold(btn: BaseButton, on_down: Callable, on_up: Callable) -> void:
 	if btn == null:
 		return
 	btn.button_down.connect(on_down)
 	btn.button_up.connect(on_up)
-	btn.mouse_filter = Control.MOUSE_FILTER_STOP
+
+func _emit_steer() -> void:
+	_steer = 0.0
+	if _left_held:
+		_steer -= 1.0
+	if _right_held:
+		_steer += 1.0
+	_steer *= _sensitivity
+	steer_changed.emit(clampf(_steer, -1.0, 1.0))
 
 func _on_left_down() -> void:
-	_steer = -1.0 * _sensitivity
-	steer_changed.emit(clampf(_steer, -1.0, 1.0))
+	_left_held = true
+	_emit_steer()
 
 func _on_left_up() -> void:
-	if _steer < 0.0:
-		_steer = 0.0
-	steer_changed.emit(_steer)
+	_left_held = false
+	_emit_steer()
 
 func _on_right_down() -> void:
-	_steer = 1.0 * _sensitivity
-	steer_changed.emit(clampf(_steer, -1.0, 1.0))
+	_right_held = true
+	_emit_steer()
 
 func _on_right_up() -> void:
-	if _steer > 0.0:
-		_steer = 0.0
-	steer_changed.emit(_steer)
+	_right_held = false
+	_emit_steer()
 
 func _on_accel_down() -> void:
 	_throttle = 1.0
-	throttle_changed.emit(_throttle)
+	throttle_changed.emit(1.0)
 
 func _on_accel_up() -> void:
 	_throttle = 0.0
