@@ -1,13 +1,13 @@
 ; Engine configuration file.
-; Generated for Stillway - Godot 4.3 compatible
+; Stillway - Godot 4.3
 
 config_version=5
 
 [application]
 
 config/name="Stillway"
-config/description="Stillway — night delivery in Greyford. Quiet streets, heavy car, long shifts."
-config/version="0.2.0"
+config/description="Stillway — night delivery in Greyford."
+config/version="0.3.0"
 config/tags=PackedStringArray("driving", "delivery", "3d", "android", "offline")
 run/main_scene="res://scenes/main/main_menu.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
@@ -35,50 +35,9 @@ environment/defaults/default_clear_color=Color(0.02, 0.03, 0.06, 1)
 3d/physics_engine="GodotPhysics3D"
 common/physics_ticks_per_second=60
 
-[input]
-
-accelerate={
-"deadzone": 0.2,
-"events": []
-}
-brake={
-"deadzone": 0.2,
-"events": []
-}
-steer_left={
-"deadzone": 0.2,
-"events": []
-}
-steer_right={
-"deadzone": 0.2,
-"events": []
-}
-handbrake={
-"deadzone": 0.2,
-"events": []
-}
-pause={
-"deadzone": 0.2,
-"events": []
-}
-toggle_camera={
-"deadzone": 0.2,
-"events": []
-}
-
-[input_devices]
-
-pointing/emulate_touch_from_mouse=true
-
-[layer_names]
-
-3d_physics/layer_1="world"
-3d_physics/layer_2="vehicle"
-3d_physics/layer_3="delivery_zones"
-3d_physics/layer_4="obstacles"
-
 [autoload]
 
+Locale="*res://scripts/core/locale.gd"
 GameState="*res://scripts/core/game_state.gd"
 SaveManager="*res://scripts/save/save_manager.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
@@ -91,14 +50,9 @@ modules=""
 
 [export]
 
-android/package/unique_name="com.nightshift.game"
+android/package/unique_name="com.stillway.game"
 android/package/name="Stillway"
-android/version/code=2
-android/version/name="0.2.0"
+android/version/code=3
+android/version/name="0.3.0"
 android/architecture/arm64-v8a=true
 android/architecture/armeabi-v7a=false
-android/architecture/x86=false
-android/architecture/x86_64=false
-android/permissions/internet=false
-android/permissions/access_network_state=false
-android/screen/orientation=1
