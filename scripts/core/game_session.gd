@@ -1,5 +1,5 @@
 extends Node3D
-## Main gameplay session: vehicle, touch controls, pause, deliveries.
+## Main gameplay session: vehicle, touch controls, pause, deliveries, minimap.
 
 @onready var vehicle: VehicleBody3D = $PlayerVehicle
 @onready var camera: Camera3D = $FollowCamera
@@ -14,6 +14,7 @@ extends Node3D
 @onready var nav_label: Label = $HUD/TopBar/NavLabel
 @onready var mission_list: VBoxContainer = $HUD/DeliveryPanel/Panel/VBox/MissionList
 @onready var toast_label: Label = $HUD/Toast
+@onready var minimap: Control = $HUD/Minimap
 
 var _in_zone: bool = false
 var _toast_timer: float = 0.0
@@ -26,6 +27,8 @@ func _ready() -> void:
 		vehicle.rotation.y = GameState.player_rotation_y
 		if camera and camera.has_method("set_target"):
 			camera.set_target(vehicle)
+		if minimap and minimap.has_method("set_player"):
+			minimap.set_player(vehicle)
 	_connect_signals()
 	_connect_pause_buttons()
 	_update_hud()
@@ -139,9 +142,17 @@ func _update_hud() -> void:
 		mission_label.text = str(m.get("title", "No delivery")) if not m.is_empty() else "No delivery"
 
 func _update_nav() -> void:
-	if nav_label == null or vehicle == null:
+	if vehicle == null:
 		return
 	var dest := MissionManager.get_destination_position()
+	if minimap:
+		if dest == Vector3.ZERO:
+			if minimap.has_method("clear_destination"):
+				minimap.clear_destination()
+		elif minimap.has_method("set_destination"):
+			minimap.set_destination(dest)
+	if nav_label == null:
+		return
 	if dest == Vector3.ZERO:
 		nav_label.text = ""
 		return
