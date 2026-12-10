@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Stillway race-style HUD — speed cluster, job chip, fuel bar.
+## Stillway race-style HUD.
 
 @onready var speed_value: Label = $SpeedCluster/SpeedValue
 @onready var gear_label: Label = $SpeedCluster/Gear
@@ -49,10 +49,7 @@ func set_job(title: String, distance_m: float = -1.0) -> void:
 	if job_label:
 		job_label.text = title if title != "" else "No active job"
 	if nav_label:
-		if distance_m >= 0.0 and title != "":
-			nav_label.text = "%.0f m" % distance_m
-		else:
-			nav_label.text = ""
+		nav_label.text = ("%.0f m" % distance_m) if distance_m >= 0.0 and title != "" else ""
 
 func show_toast(text: String, duration: float = 3.0) -> void:
 	if toast:
@@ -64,10 +61,7 @@ func refresh_all() -> void:
 	set_cash(GameState.money)
 	set_fuel(GameState.fuel, 50.0)
 	var m := MissionManager.get_active_mission()
-	if m.is_empty():
-		set_job("")
-	else:
-		set_job(str(m.get("title", "Job")))
+	set_job("" if m.is_empty() else str(m.get("title", "Job")))
 
 func _process(delta: float) -> void:
 	if _toast_t > 0.0:
