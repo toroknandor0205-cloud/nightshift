@@ -1,0 +1,21 @@
+# Godot
+.godot/
+*.translation
+export.cfg
+export_presets.cfg.bak
+
+# Builds
+build/
+*.apk
+*.aab
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+.import/
+
+# Local secrets
+*.keystore
+*.jks
+android_signing.*
