@@ -1,13 +1,13 @@
 extends VehicleBody3D
-## Stillway / NIGHTSHIFT vehicle - tuned for weighty, stable night driving.
+## Stillway vehicle - weighty night driving + audio hooks.
 
 signal speed_changed(speed_kmh: float)
 signal gear_changed(gear: String)
 signal fuel_critical()
 signal collided(impact: float)
 
-@export var max_engine_force: float = 220.0
-@export var max_brake_force: float = 18.0
+@export var max_engine_force: float = 240.0
+@export var max_brake_force: float = 20.0
 @export var max_steer_angle: float = 0.42
 @export var steer_speed: float = 2.8
 @export var steer_return_speed: float = 4.0
@@ -36,7 +36,7 @@ var _engine_force_mult: float = 1.0
 var _traction_mult: float = 1.0
 
 func _ready() -> void:
-	mass = 1350.0
+	mass = maxf(mass, 1420.0)
 	center_of_mass = Vector3(0.0, -0.45, 0.15)
 	linear_damp = 0.05
 	angular_damp = 0.8
@@ -47,8 +47,7 @@ func _ready() -> void:
 
 func _configure_wheels() -> void:
 	for w in [wheel_fl, wheel_fr]:
-		if w == null:
-			continue
+		if w == null: continue
 		w.use_as_traction = true
 		w.use_as_steering = true
 		w.wheel_radius = 0.33
@@ -61,8 +60,7 @@ func _configure_wheels() -> void:
 		w.damping_relaxation = 1.05
 		w.wheel_roll_influence = 0.25
 	for w in [wheel_rl, wheel_rr]:
-		if w == null:
-			continue
+		if w == null: continue
 		w.use_as_traction = true
 		w.use_as_steering = false
 		w.wheel_radius = 0.33
@@ -160,6 +158,10 @@ func _update_speed() -> void:
 	var display := absf(linear_velocity.length() * 3.6)
 	current_speed_kmh = display
 	speed_changed.emit(display)
+	if AudioManager:
+		AudioManager.update_engine(display, throttle_input)
+	if brake_input > 0.4 and display > 15.0 and AudioManager:
+		AudioManager.play_brake()
 
 func _update_gear() -> void:
 	var new_gear := "N"
@@ -181,10 +183,10 @@ func _update_lights() -> void:
 func _set_headlights(on: bool) -> void:
 	if headlight_l:
 		headlight_l.visible = on
-		headlight_l.light_energy = 6.0 if on else 0.0
+		headlight_l.light_energy = 7.0 if on else 0.0
 	if headlight_r:
 		headlight_r.visible = on
-		headlight_r.light_energy = 6.0 if on else 0.0
+		headlight_r.light_energy = 7.0 if on else 0.0
 
 func _set_brakelights(on: bool) -> void:
 	if brakelight_l:
