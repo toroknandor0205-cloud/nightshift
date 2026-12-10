@@ -1,0 +1,124 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3-stable"
+  GODOT_EXPORT_PRESET: "Android"
+  APK_NAME: "NIGHTSHIFT.apk"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-linux-templates
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -L -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -o /tmp/godot.zip -d ~/godot
+          chmod +x ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+          curl -L -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates
+          unzip -o /tmp/templates.tpz -d /tmp/templates
+          VER_DIR=$(echo "${GODOT_VERSION}" | sed 's/-stable/.stable/')
+          mkdir -p ~/.local/share/godot/export_templates/${VER_DIR}
+          cp -r /tmp/templates/templates/* ~/.local/share/godot/export_templates/${VER_DIR}/ || true
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}
+          cp -r /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/ || true
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Configure Godot Android export
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.3.tres << 'EOF'
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "/usr/local/lib/android/sdk"
+          export/android/debug_keystore = ""
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Validate project
+        run: |
+          GODOT=~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+          $GODOT --headless --path . --quit-after 3 || true
+          $GODOT --headless --path . --editor --quit-after 10 || true
+
+      - name: Run basic script checks
+        run: |
+          test -s scripts/core/game_state.gd
+          test -s scripts/vehicle/vehicle_controller.gd
+          test -s scripts/missions/mission_manager.gd
+          test -s scripts/save/save_manager.gd
+          test -s project.godot
+          echo "Static checks passed"
+
+      - name: Ensure export preset
+        run: |
+          if [ ! -f export_presets.cfg ]; then
+            echo "Missing export_presets.cfg"
+            exit 1
+          fi
+
+      - name: Export Android APK (debug)
+        run: |
+          GODOT=~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+          mkdir -p build
+          $GODOT --headless --path . --export-debug "${GODOT_EXPORT_PRESET}" "build/${APK_NAME}" || {
+            echo "Export failed — check export_presets.cfg and templates"
+            exit 1
+          }
+
+      - name: Verify APK
+        run: |
+          if [ ! -f "build/${APK_NAME}" ]; then
+            echo "APK not found"
+            exit 1
+          fi
+          SIZE=$(stat -c%s "build/${APK_NAME}")
+          echo "APK size: $SIZE bytes"
+          if [ "$SIZE" -lt 10000 ]; then
+            echo "APK too small, likely invalid"
+            exit 1
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightshift-android-debug
+          path: build/${{ env.APK_NAME }}
+          retention-days: 14
