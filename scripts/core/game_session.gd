@@ -1,5 +1,5 @@
 extends Node3D
-## Main gameplay session: vehicle, touch controls, pause, deliveries, minimap.
+## Stillway session — vehicle, multitouch, pause, deliveries, minimap.
 
 @onready var vehicle: VehicleBody3D = $PlayerVehicle
 @onready var camera: Camera3D = $FollowCamera
@@ -18,6 +18,8 @@ extends Node3D
 
 var _in_zone: bool = false
 var _toast_timer: float = 0.0
+var _delivery_panel_open: bool = false
+var _last_mission_signature: String = ""
 
 func _ready() -> void:
 	GameState.is_in_game = true
@@ -32,7 +34,7 @@ func _ready() -> void:
 	_connect_signals()
 	_connect_pause_buttons()
 	_update_hud()
-	_refresh_delivery_panel()
+	_close_delivery_panel()
 	var timer := Timer.new()
 	timer.wait_time = 45.0
 	timer.timeout.connect(_autosave)
@@ -96,7 +98,7 @@ func _process(delta: float) -> void:
 		vehicle.set_handbrake(1.0)
 	_check_delivery_zone()
 	_update_nav()
-	_refresh_delivery_panel()
+	_update_delivery_visibility()
 
 func _on_throttle(v: float) -> void:
 	if vehicle:
@@ -128,9 +130,9 @@ func _on_gear(g: String) -> void:
 		gear_label.text = g
 
 func _on_mission_complete(_m: Dictionary, reward: float) -> void:
-	_show_toast("Delivery complete  +$%.0f" % reward)
+	_show_toast("Delivered  +$%.0f" % reward)
 	_update_hud()
-	_refresh_delivery_panel()
+	_close_delivery_panel()
 
 func _update_hud() -> void:
 	if cash_label:
@@ -139,7 +141,7 @@ func _update_hud() -> void:
 		fuel_label.text = "%.0f L" % GameState.fuel
 	var m := MissionManager.get_active_mission()
 	if mission_label:
-		mission_label.text = str(m.get("title", "No delivery")) if not m.is_empty() else "No delivery"
+		mission_label.text = str(m.get("title", "No job")) if not m.is_empty() else "No job"
 
 func _update_nav() -> void:
 	if vehicle == null:
@@ -157,7 +159,7 @@ func _update_nav() -> void:
 		nav_label.text = ""
 		return
 	var to := dest - vehicle.global_position
-	nav_label.text = "%.0fm" % Vector2(to.x, to.z).length()
+	nav_label.text = "%.0f m" % Vector2(to.x, to.z).length()
 
 func _check_delivery_zone() -> void:
 	if vehicle == null:
@@ -171,24 +173,50 @@ func _check_delivery_zone() -> void:
 	elif not now_in:
 		_in_zone = false
 
-func _refresh_delivery_panel() -> void:
-	if delivery_panel == null:
-		return
+func _update_delivery_visibility() -> void:
 	var near_depot := false
 	if vehicle:
-		near_depot = vehicle.global_position.distance_to(Vector3(0, 0, 4)) < 14.0
+		near_depot = vehicle.global_position.distance_to(Vector3(0, 0, 4)) < 16.0
 	var has_active := not MissionManager.get_active_mission().is_empty()
-	var show := near_depot and not has_active and not GameState.is_paused
-	delivery_panel.visible = show
-	if not show or mission_list == null:
+	var should_show := near_depot and not has_active and not GameState.is_paused
+	if should_show and not _delivery_panel_open:
+		_open_delivery_panel()
+	elif not should_show and _delivery_panel_open:
+		_close_delivery_panel()
+
+func _open_delivery_panel() -> void:
+	_delivery_panel_open = true
+	if delivery_panel:
+		delivery_panel.visible = true
+	_rebuild_mission_list()
+
+func _close_delivery_panel() -> void:
+	_delivery_panel_open = false
+	_last_mission_signature = ""
+	if delivery_panel:
+		delivery_panel.visible = false
+	if mission_list:
+		for c in mission_list.get_children():
+			c.queue_free()
+
+func _rebuild_mission_list() -> void:
+	if mission_list == null:
 		return
+	var available := MissionManager.get_available_missions()
+	var sig := ""
+	for m in available:
+		sig += str(m.get("id", "")) + ";"
+	if sig == _last_mission_signature and mission_list.get_child_count() > 0:
+		return
+	_last_mission_signature = sig
 	for c in mission_list.get_children():
 		c.queue_free()
-	for m in MissionManager.get_available_missions():
+	for m in available:
 		var row := Button.new()
-		row.text = "%s  ·  $%.0f" % [m.get("title", "Job"), float(m.get("base_reward", 0))]
-		row.custom_minimum_size = Vector2(0, 48)
+		row.text = "%s   ·   $%.0f" % [m.get("title", "Job"), float(m.get("base_reward", 0))]
+		row.custom_minimum_size = Vector2(0, 52)
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.focus_mode = Control.FOCUS_NONE
 		var mid: String = m.id
 		row.pressed.connect(_accept_mission.bind(mid))
 		mission_list.add_child(row)
@@ -197,14 +225,14 @@ func _accept_mission(mission_id: String) -> void:
 	if MissionManager.accept_mission(mission_id):
 		_show_toast("Package loaded")
 		_update_hud()
-		_refresh_delivery_panel()
+		_close_delivery_panel()
 		SaveManager.save_game()
 
 func _show_toast(text: String) -> void:
 	if toast_label:
 		toast_label.text = text
 		toast_label.visible = true
-		_toast_timer = 3.0
+		_toast_timer = 3.2
 
 func _autosave() -> void:
 	if GameState.is_in_game and not GameState.is_paused:
