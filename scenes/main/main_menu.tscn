@@ -11,105 +11,95 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.03, 0.035, 0.045, 1)
-
-[node name="VignetteTop" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 120.0
-color = Color(0.0, 0.0, 0.0, 0.35)
+color = Color(0.063, 0.075, 0.094, 1)
 
 [node name="AccentBar" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
-offset_top = -4.0
-color = Color(0.68, 0.14, 0.12, 1)
+offset_right = 4.0
+color = Color(0.91, 0.25, 0.25, 1)
 
-[node name="Center" type="VBoxContainer" parent="."]
+[node name="LeftCol" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -230.0
-offset_right = 180.0
-offset_bottom = 230.0
-theme_override_constants/separation = 10
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 40.0
+offset_right = 340.0
+offset_bottom = -28.0
+theme_override_constants/separation = 18
 
-[node name="Title" type="Label" parent="Center"]
+[node name="Brand" type="VBoxContainer" parent="LeftCol"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.92, 0.9, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="LeftCol/Brand"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.945, 0.95, 1)
+theme_override_font_sizes/font_size = 42
 text = "STILLWAY"
-horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center"]
+[node name="Tagline" type="Label" parent="LeftCol/Brand"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.48, 0.52, 0.58, 1)
-theme_override_font_sizes/font_size = 13
-text = "Greyford  ·  Night shift"
-horizontal_alignment = 1
-
-[node name="Spacer" type="Control" parent="Center"]
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-
-[node name="ContinueBtn" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Continue"
-
-[node name="NewGameBtn" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "New Game"
-
-[node name="SettingsBtn" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Settings"
-
-[node name="CreditsBtn" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Credits"
-
-[node name="ExitBtn" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Exit"
-
-[node name="Version" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -110.0
-offset_top = -36.0
-offset_right = -16.0
-offset_bottom = -12.0
-theme_override_colors/font_color = Color(0.38, 0.4, 0.45, 1)
+theme_override_colors/font_color = Color(0.57, 0.61, 0.65, 1)
 theme_override_font_sizes/font_size = 12
-text = "v0.2.0"
-horizontal_alignment = 2
+text = "EVERY ROAD HAS A STORY."
+
+[node name="Nav" type="VBoxContainer" parent="LeftCol"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="ContinueBtn" type="Button" parent="LeftCol/Nav"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "  Continue"
+
+[node name="NewGameBtn" type="Button" parent="LeftCol/Nav"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "  New Game"
+
+[node name="GarageBtn" type="Button" parent="LeftCol/Nav"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "  Garage"
+
+[node name="SettingsBtn" type="Button" parent="LeftCol/Nav"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "  Settings"
+
+[node name="CreditsBtn" type="Button" parent="LeftCol/Nav"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "  Credits"
+
+[node name="ExitBtn" type="Button" parent="LeftCol/Nav"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "  Exit"
+
+[node name="Footer" type="VBoxContainer" parent="LeftCol"]
+layout_mode = 2
+
+[node name="Studio" type="Label" parent="LeftCol/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.48, 0.52, 1)
+theme_override_font_sizes/font_size = 11
+text = "STILLWAY STUDIOS"
+
+[node name="Version" type="Label" parent="LeftCol/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.42, 0.46, 1)
+theme_override_font_sizes/font_size = 11
+text = "v0.3.0"
 
 [node name="SettingsPanel" type="ColorRect" parent="."]
 visible = false
@@ -117,77 +107,91 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.01, 0.01, 0.02, 0.88)
+color = Color(0, 0, 0, 0.82)
 
-[node name="Panel" type="PanelContainer" parent="SettingsPanel"]
+[node name="Card" type="PanelContainer" parent="SettingsPanel"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -190.0
-offset_top = -170.0
-offset_right = 190.0
-offset_bottom = 170.0
+offset_left = -220.0
+offset_top = -210.0
+offset_right = 220.0
+offset_bottom = 210.0
 
-[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Panel"]
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Card"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="SettingsPanel/Panel/VBox"]
+[node name="Title" type="Label" parent="SettingsPanel/Card/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Settings"
 horizontal_alignment = 1
 
-[node name="MasterRow" type="HBoxContainer" parent="SettingsPanel/Panel/VBox"]
+[node name="LangRow" type="HBoxContainer" parent="SettingsPanel/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LangEn" type="Button" parent="SettingsPanel/Card/VBox/LangRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "English"
+
+[node name="LangHu" type="Button" parent="SettingsPanel/Card/VBox/LangRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Magyar"
+
+[node name="MasterRow" type="HBoxContainer" parent="SettingsPanel/Card/VBox"]
 layout_mode = 2
 
-[node name="L" type="Label" parent="SettingsPanel/Panel/VBox/MasterRow"]
-custom_minimum_size = Vector2(90, 0)
+[node name="L" type="Label" parent="SettingsPanel/Card/VBox/MasterRow"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Master"
 
-[node name="MasterSlider" type="HSlider" parent="SettingsPanel/Panel/VBox/MasterRow"]
+[node name="MasterSlider" type="HSlider" parent="SettingsPanel/Card/VBox/MasterRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 100.0
 value = 80.0
 
-[node name="MusicRow" type="HBoxContainer" parent="SettingsPanel/Panel/VBox"]
+[node name="MusicRow" type="HBoxContainer" parent="SettingsPanel/Card/VBox"]
 layout_mode = 2
 
-[node name="L" type="Label" parent="SettingsPanel/Panel/VBox/MusicRow"]
-custom_minimum_size = Vector2(90, 0)
+[node name="L" type="Label" parent="SettingsPanel/Card/VBox/MusicRow"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Music"
 
-[node name="MusicSlider" type="HSlider" parent="SettingsPanel/Panel/VBox/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="SettingsPanel/Card/VBox/MusicRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 100.0
 value = 50.0
 
-[node name="SfxRow" type="HBoxContainer" parent="SettingsPanel/Panel/VBox"]
+[node name="SfxRow" type="HBoxContainer" parent="SettingsPanel/Card/VBox"]
 layout_mode = 2
 
-[node name="L" type="Label" parent="SettingsPanel/Panel/VBox/SfxRow"]
-custom_minimum_size = Vector2(90, 0)
+[node name="L" type="Label" parent="SettingsPanel/Card/VBox/SfxRow"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Effects"
 
-[node name="SfxSlider" type="HSlider" parent="SettingsPanel/Panel/VBox/SfxRow"]
+[node name="SfxSlider" type="HSlider" parent="SettingsPanel/Card/VBox/SfxRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 100.0
 value = 80.0
 
-[node name="RainCheck" type="CheckButton" parent="SettingsPanel/Panel/VBox"]
+[node name="RainCheck" type="CheckButton" parent="SettingsPanel/Card/VBox"]
 layout_mode = 2
 text = "Rain"
 
-[node name="CloseSettings" type="Button" parent="SettingsPanel/Panel/VBox"]
+[node name="CloseSettings" type="Button" parent="SettingsPanel/Card/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Close"
@@ -198,9 +202,9 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.01, 0.01, 0.02, 0.88)
+color = Color(0, 0, 0, 0.82)
 
-[node name="Panel" type="PanelContainer" parent="CreditsPanel"]
+[node name="Card" type="PanelContainer" parent="CreditsPanel"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -208,28 +212,74 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -210.0
-offset_top = -130.0
+offset_top = -120.0
 offset_right = 210.0
-offset_bottom = 130.0
+offset_bottom = 120.0
 
-[node name="VBox" type="VBoxContainer" parent="CreditsPanel/Panel"]
+[node name="VBox" type="VBoxContainer" parent="CreditsPanel/Card"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="CreditsPanel/Panel/VBox"]
+[node name="Title" type="Label" parent="CreditsPanel/Card/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Credits"
 horizontal_alignment = 1
 
-[node name="Body" type="Label" parent="CreditsPanel/Panel/VBox"]
+[node name="Body" type="Label" parent="CreditsPanel/Card/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.74, 0.78, 1)
+theme_override_colors/font_color = Color(0.7, 0.72, 0.76, 1)
 theme_override_font_sizes/font_size = 14
-text = "STILLWAY\nNight delivery in Greyford\n\nOffline · Godot 4.3 · Android"
+text = "STILLWAY"
 horizontal_alignment = 1
 
-[node name="CloseCredits" type="Button" parent="CreditsPanel/Panel/VBox"]
+[node name="CloseCredits" type="Button" parent="CreditsPanel/Card/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Close"
+
+[node name="ConfirmPanel" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.85)
+
+[node name="Card" type="PanelContainer" parent="ConfirmPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -90.0
+offset_right = 200.0
+offset_bottom = 90.0
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmPanel/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Msg" type="Label" parent="ConfirmPanel/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Start new game?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="ConfirmPanel/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="No" type="Button" parent="ConfirmPanel/Card/VBox/Row"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+text = "No"
+
+[node name="Yes" type="Button" parent="ConfirmPanel/Card/VBox/Row"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+text = "Yes"
