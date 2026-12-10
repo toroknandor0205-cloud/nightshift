@@ -1,13 +1,13 @@
 ; Engine configuration file.
-; Generated for NIGHTSHIFT - Godot 4.3 compatible
+; Generated for Stillway - Godot 4.3 compatible
 
 config_version=5
 
 [application]
 
-config/name="NIGHTSHIFT"
-config/description="Night-shift delivery driver in the fictional city of Greyford. Deliver packages, explore the city, maintain your vehicle."
-config/version="0.1.0"
+config/name="Stillway"
+config/description="Stillway — night delivery in Greyford. Quiet streets, heavy car, long shifts."
+config/version="0.2.0"
 config/tags=PackedStringArray("driving", "delivery", "3d", "android", "offline")
 run/main_scene="res://scenes/main/main_menu.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
@@ -92,9 +92,9 @@ modules=""
 [export]
 
 android/package/unique_name="com.nightshift.game"
-android/package/name="NIGHTSHIFT"
-android/version/code=1
-android/version/name="0.1.0"
+android/package/name="Stillway"
+android/version/code=2
+android/version/name="0.2.0"
 android/architecture/arm64-v8a=true
 android/architecture/armeabi-v7a=false
 android/architecture/x86=false
