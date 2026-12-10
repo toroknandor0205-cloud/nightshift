@@ -1,19 +1,10 @@
 extends CanvasLayer
-## Stillway HUD — status chips, job card, speed cluster.
-
-@onready var speed_value: Label = $SpeedCluster/SpeedValue
-@onready var speed_unit: Label = $SpeedCluster/Unit
-@onready var gear_label: Label = $SpeedCluster/Gear
-@onready var cash_label: Label = $TopLeft/Cash
-@onready var fuel_label: Label = $TopLeft/Fuel
-@onready var cond_label: Label = $TopLeft/Condition
-@onready var job_label: Label = $TopRight/JobCard/JobText
-@onready var nav_label: Label = $TopRight/JobCard/NavText
-@onready var toast: Label = $Toast
+## Stillway HUD — resilient node paths + locale money.
 
 var _toast_t: float = 0.0
 
 func _ready() -> void:
+	var toast := get_node_or_null("Toast") as Label
 	if toast:
 		toast.visible = false
 	if Locale:
@@ -21,31 +12,45 @@ func _ready() -> void:
 	refresh_all()
 
 func set_speed(kmh: float) -> void:
-	if speed_value:
-		speed_value.text = "%d" % int(kmh)
+	var l := get_node_or_null("SpeedCluster/SpeedValue") as Label
+	if l:
+		l.text = "%d" % int(kmh)
 
 func set_gear(g: String) -> void:
-	if gear_label:
-		gear_label.text = g
+	var l := get_node_or_null("SpeedCluster/Gear") as Label
+	if l:
+		l.text = g
 
 func refresh_all() -> void:
-	if cash_label:
-		cash_label.text = Locale.format_money(GameState.money) if Locale else ("$%.0f" % GameState.money)
-	if fuel_label:
-		var pct := int((GameState.fuel / GameState.MAX_FUEL) * 100.0)
-		fuel_label.text = "%d%%" % pct
-	if cond_label:
-		cond_label.text = "%d%%" % int(GameState.condition)
-	if speed_unit and Locale:
-		speed_unit.text = Locale.t("kmh")
+	var cash := get_node_or_null("TopLeft/Cash") as Label
+	if cash == null:
+		cash = get_node_or_null("TopRight/CashChip/Cash") as Label
+	if cash:
+		cash.text = Locale.format_money(GameState.money) if Locale else ("$%.0f" % GameState.money)
+	var fuel := get_node_or_null("TopLeft/Fuel") as Label
+	if fuel:
+		fuel.text = "%d%%" % int((GameState.fuel / GameState.MAX_FUEL) * 100.0)
+	var fuel_txt := get_node_or_null("TopLeft/FuelBar/FuelText") as Label
+	if fuel_txt:
+		fuel_txt.text = "%.0f L" % GameState.fuel
+	var cond := get_node_or_null("TopLeft/Condition") as Label
+	if cond:
+		cond.text = "%d%%" % int(GameState.condition)
+	var unit := get_node_or_null("SpeedCluster/Unit") as Label
+	if unit and Locale:
+		unit.text = Locale.t("kmh")
+	var job := get_node_or_null("TopRight/JobCard/JobText") as Label
+	if job == null:
+		job = get_node_or_null("JobChip/JobText") as Label
 	var m := MissionManager.get_active_mission()
-	if job_label:
+	if job:
 		if m.is_empty():
-			job_label.text = Locale.t("no_job") if Locale else "No active job"
+			job.text = Locale.t("no_job") if Locale else "No active job"
 		else:
-			job_label.text = str(m.get("title", "Job"))
+			job.text = str(m.get("title", "Job"))
 
 func show_toast(text: String, duration: float = 3.0) -> void:
+	var toast := get_node_or_null("Toast") as Label
 	if toast:
 		toast.text = text
 		toast.visible = true
@@ -54,5 +59,7 @@ func show_toast(text: String, duration: float = 3.0) -> void:
 func _process(delta: float) -> void:
 	if _toast_t > 0.0:
 		_toast_t -= delta
-		if _toast_t <= 0.0 and toast:
-			toast.visible = false
+		if _toast_t <= 0.0:
+			var toast := get_node_or_null("Toast") as Label
+			if toast:
+				toast.visible = false
