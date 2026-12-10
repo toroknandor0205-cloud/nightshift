@@ -190,7 +190,9 @@ func _rebuild_mission_list() -> void:
 		mission_list = get_node_or_null("HUD/DeliveryPanel/Panel/VBox/MissionList") as VBoxContainer
 	if mission_list == null: return
 	var available := MissionManager.get_available_missions()
-	var sig := "".join([str(m.get("id", "")) + ";" for m in available])
+	var sig := ""
+	for m in available:
+		sig += str(m.get("id", "")) + ";"
 	if sig == _last_mission_signature and mission_list.get_child_count() > 0: return
 	_last_mission_signature = sig
 	for c in mission_list.get_children(): c.queue_free()
