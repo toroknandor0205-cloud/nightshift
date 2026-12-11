@@ -31,17 +31,44 @@ func _ready() -> void:
 		btn_pause.process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _style_buttons() -> void:
-	StillwayUI.apply_button(btn_left, Color(0.1, 0.11, 0.14, 0.75), false)
-	StillwayUI.apply_button(btn_right, Color(0.1, 0.11, 0.14, 0.75), false)
-	StillwayUI.apply_button(btn_accel, Color(0.12, 0.28, 0.18, 0.85), false)
-	StillwayUI.apply_button(btn_brake, Color(0.32, 0.12, 0.12, 0.85), false)
-	StillwayUI.apply_button(btn_handbrake, Color(0.2, 0.16, 0.1, 0.8), false)
-	StillwayUI.apply_button(btn_pause, Color(0.08, 0.09, 0.11, 0.85), false)
+	_circle_btn(btn_left, Color(0.08, 0.09, 0.11, 0.82))
+	_circle_btn(btn_right, Color(0.08, 0.09, 0.11, 0.82))
+	_circle_btn(btn_accel, Color(0.10, 0.26, 0.16, 0.88))
+	_circle_btn(btn_brake, Color(0.30, 0.10, 0.10, 0.88))
+	_circle_btn(btn_handbrake, Color(0.18, 0.14, 0.08, 0.85))
+	_circle_btn(btn_pause, Color(0.07, 0.08, 0.10, 0.9))
 	for b in [btn_left, btn_right, btn_accel, btn_brake, btn_handbrake, btn_pause]:
 		if b:
 			b.mouse_filter = Control.MOUSE_FILTER_STOP
 			b.focus_mode = Control.FOCUS_NONE
 			b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+			b.custom_minimum_size = Vector2(72, 72)
+
+func _circle_btn(btn: BaseButton, col: Color) -> void:
+	if btn == null:
+		return
+	var n := StyleBoxFlat.new()
+	n.bg_color = col
+	n.set_corner_radius_all(999)
+	n.content_margin_left = 18
+	n.content_margin_right = 18
+	n.content_margin_top = 18
+	n.content_margin_bottom = 18
+	n.border_width_left = 2
+	n.border_width_right = 2
+	n.border_width_top = 2
+	n.border_width_bottom = 2
+	n.border_color = Color(1, 1, 1, 0.12)
+	var h := n.duplicate() as StyleBoxFlat
+	h.bg_color = col.lightened(0.12)
+	var pr := n.duplicate() as StyleBoxFlat
+	pr.bg_color = col.darkened(0.12)
+	btn.add_theme_stylebox_override("normal", n)
+	btn.add_theme_stylebox_override("hover", h)
+	btn.add_theme_stylebox_override("pressed", pr)
+	btn.add_theme_stylebox_override("focus", n)
+	btn.add_theme_color_override("font_color", Color(0.94, 0.94, 0.95))
+	btn.add_theme_font_size_override("font_size", 22)
 
 func _wire_hold(btn: BaseButton, on_down: Callable, on_up: Callable) -> void:
 	if btn == null:
