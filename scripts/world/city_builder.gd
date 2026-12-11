@@ -63,3 +63,123 @@ func _create_materials() -> void:
 	_mat_grass = StandardMaterial3D.new()
 	_mat_grass.albedo_color = Color(0.08, 0.12, 0.07)
 	_mat_grass.roughness = 0.95
+
+func _add_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, name_str: String = "Box") -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = name_str
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	parent.add_child(mi)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	mi.add_child(body)
+	return mi
+
+func _build_ground() -> void:
+	_add_box(static_root, Vector3(400, 0.5, 400), Vector3(0, -0.25, 0), _mat_asphalt, "Ground")
+
+func _build_road_grid() -> void:
+	var spacing := 28.0
+	for i in range(-6, 7):
+		var x := i * spacing
+		_add_box(static_root, Vector3(8, 0.12, 360), Vector3(x, 0.06, 0), _mat_asphalt, "RoadV_%d" % i)
+		_add_box(static_root, Vector3(0.25, 0.05, 360), Vector3(x, 0.14, 0), _mat_road_line, "LineV_%d" % i)
+		var z := i * spacing
+		_add_box(static_root, Vector3(360, 0.12, 8), Vector3(0, 0.06, z), _mat_asphalt, "RoadH_%d" % i)
+		_add_box(static_root, Vector3(360, 0.05, 0.25), Vector3(0, 0.14, z), _mat_road_line, "LineH_%d" % i)
+
+func _build_blocks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 247
+	var spacing := 28.0
+	for ix in range(-5, 6):
+		for iz in range(-5, 6):
+			if abs(ix) + abs(iz) < 1:
+				continue
+			var cx := ix * spacing
+			var cz := iz * spacing
+			var bw := rng.randf_range(8.0, 14.0)
+			var bd := rng.randf_range(8.0, 14.0)
+			var bh := rng.randf_range(8.0, 28.0)
+			var mat := _mat_bldg[rng.randi() % _mat_bldg.size()]
+			_add_box(static_root, Vector3(bw, bh, bd), Vector3(cx, bh * 0.5, cz), mat, "Bldg_%d_%d" % [ix, iz])
+			var floors := int(bh / 3.0)
+			for f in range(1, max(floors, 2)):
+				var wy := f * 3.0
+				if wy >= bh - 1.0:
+					break
+				_add_box(static_root, Vector3(bw * 0.85, 0.8, 0.15), Vector3(cx, wy, cz + bd * 0.5 + 0.05), _mat_window, "Win_%d_%d_%d" % [ix, iz, f])
+
+func _build_landmarks() -> void:
+	_add_box(static_root, Vector3(12, 42, 12), Vector3(70, 21, 70), _mat_bldg[1], "Tower")
+	_add_box(static_root, Vector3(14, 2, 1), Vector3(70, 36, 76.5), _mat_sign, "TowerSign")
+
+func _build_street_lights() -> void:
+	var spacing := 28.0
+	for i in range(-5, 6):
+		for j in range(-5, 6):
+			var x := i * spacing + 6.0
+			var z := j * spacing + 6.0
+			_add_box(lights_root, Vector3(0.25, 6.0, 0.25), Vector3(x, 3.0, z), _mat_bldg[0], "Pole")
+			var light := OmniLight3D.new()
+			light.light_color = Color(1.0, 0.85, 0.55)
+			light.light_energy = 1.6
+			light.omni_range = 18.0
+			light.shadow_enabled = false
+			light.position = Vector3(x, 6.2, z)
+			lights_root.add_child(light)
+			_add_box(lights_root, Vector3(0.6, 0.2, 0.6), Vector3(x, 6.1, z), _mat_window, "Lamp")
+
+func _build_delivery_zones() -> void:
+	var spots := [
+		Vector3(28, 0.5, 28), Vector3(-28, 0.5, 56), Vector3(56, 0.5, -28),
+		Vector3(-56, 0.5, -56), Vector3(0, 0.5, 84), Vector3(84, 0.5, 0)
+	]
+	for i in range(spots.size()):
+		var pos: Vector3 = spots[i]
+		var area := Area3D.new()
+		area.name = "Zone_%d" % i
+		area.position = pos
+		area.collision_layer = 4
+		area.collision_mask = 2
+		var col := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 6.0
+		col.shape = sphere
+		area.add_child(col)
+		var marker := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 5.0
+		cm.bottom_radius = 5.0
+		cm.height = 0.15
+		marker.mesh = cm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.2, 0.7, 0.35, 0.35)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		marker.material_override = mat
+		area.add_child(marker)
+		zones_root.add_child(area)
+
+func _build_depot() -> void:
+	_add_box(static_root, Vector3(18, 4.5, 14), Vector3(0, 2.25, -10), _mat_bldg[2], "Depot")
+	_add_box(static_root, Vector3(10, 0.25, 12), Vector3(0, 0.12, 5), _mat_sidewalk, "DepotYard")
+	_add_box(static_root, Vector3(4, 0.5, 1.5), Vector3(0, 3.5, -2.5), _mat_sign, "DepotSign")
+
+func _build_fuel_station() -> void:
+	_add_box(static_root, Vector3(12, 3.5, 10), Vector3(-28, 1.75, -58), _mat_bldg[0], "Fuel")
+	_add_box(static_root, Vector3(14, 0.35, 12), Vector3(-28, 4.3, -58), _mat_sign, "Canopy")
+
+func _build_garage() -> void:
+	_add_box(static_root, Vector3(16, 5.5, 14), Vector3(-55, 2.75, -45), _mat_bldg[2], "Garage")
+
+func _build_park() -> void:
+	_add_box(static_root, Vector3(28, 0.25, 28), Vector3(55, 0.1, 55), _mat_grass, "Park")
+	_add_box(static_root, Vector3(2, 4, 2), Vector3(55, 2, 55), _mat_bldg[0], "TreeTrunk")
