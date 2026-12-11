@@ -32,7 +32,7 @@ jobs:
           path: |
             ~/godot
             ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-linux-templates-v2
+          key: godot-${{ env.GODOT_VERSION }}-linux-templates-v3
 
       - name: Download Godot
         if: steps.cache-godot.outputs.cache-hit != 'true'
@@ -60,32 +60,24 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Ensure debug keystore
+      - name: Create debug keystore
         run: |
-          mkdir -p build certs
-          if [ -f certs/ks.part0 ]; then
-            cat certs/ks.part0 certs/ks.part1 certs/ks.part2 > /tmp/ks.b64
-            base64 -d /tmp/ks.b64 > certs/stillway-debug.keystore
-            cp certs/stillway-debug.keystore build/stillway-debug.keystore
-          else
-            keytool -genkeypair -keystore certs/stillway-debug.keystore -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass android -keypass android \
-              -dname "CN=Stillway, OU=Dev, O=Stillway, C=HU"
-            cp certs/stillway-debug.keystore build/stillway-debug.keystore
-          fi
-          ls -la certs/stillway-debug.keystore build/stillway-debug.keystore
+          mkdir -p build
+          keytool -genkeypair -keystore build/debug.keystore -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Stillway, OU=Dev, O=Stillway, C=HU"
+          ls -la build/debug.keystore
 
-      - name: Configure Godot Android export
+      - name: Configure Godot
         run: |
           mkdir -p ~/.config/godot
-          SDK_PATH="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
-          if [ ! -d "$SDK_PATH" ]; then SDK_PATH="$ANDROID_HOME"; fi
+          SDK_PATH="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           cat > ~/.config/godot/editor_settings-4.3.tres << EOFSETTINGS
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$SDK_PATH"
-          export/android/debug_keystore = "$(pwd)/certs/stillway-debug.keystore"
+          export/android/debug_keystore = "$(pwd)/build/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOFSETTINGS
@@ -93,17 +85,21 @@ jobs:
       - name: Import project
         run: |
           GODOT=~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
-          $GODOT --headless --path . --import --quit-after 30 || true
-          $GODOT --headless --path . --editor --quit-after 15 || true
+          $GODOT --headless --path . --import --quit-after 40 || true
+          $GODOT --headless --path . --editor --quit-after 20 || true
 
       - name: Static checks
         run: |
           test -s project.godot
           test -s scripts/core/game_state.gd
           test -s scripts/core/locale.gd
+          test -s scripts/ui/main_menu.gd
           test -f export_presets.cfg
+          test -f scenes/main/main_menu.tscn
+          test -f scenes/main/game.tscn
+          echo "static ok"
 
-      - name: Export Android APK (debug)
+      - name: Export Android APK
         run: |
           GODOT=~/godot/Godot_v${GODOT_VERSION}_linux.x86_64
           mkdir -p build
@@ -114,13 +110,13 @@ jobs:
         run: |
           test -f "build/${APK_NAME}"
           SIZE=$(stat -c%s "build/${APK_NAME}")
-          echo "APK size: $SIZE bytes"
+          echo "APK size: $SIZE"
           test "$SIZE" -gt 1000000
-          unzip -t "build/${APK_NAME}" | head -15
+          unzip -l "build/${APK_NAME}" | head -20
 
-      - name: Upload APK
+      - name: Upload Stillway APK
         uses: actions/upload-artifact@v4
         with:
-          name: Stillway-android
+          name: Stillway-APK
           path: build/Stillway.apk
           if-no-files-found: error
